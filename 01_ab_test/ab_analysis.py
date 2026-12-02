@@ -93,6 +93,16 @@ balance = {
 print(pd.DataFrame(balance).T)
 
 # %% [markdown]
+# ## 2.1 样本比例失配检验（SRM）
+# 随机 50/50 分流下，两组人数应接近 1:1；若显著失衡，说明分流系统存在 bug，实验结论不可信。
+
+# %%
+from scipy.stats import chisquare
+
+srm_stat, srm_p = chisquare([len(control), len(treatment)])
+print(f"SRM 检验: chi2 = {srm_stat:.3f}, p = {srm_p:.4f}（p>0.05 表示分流均衡）")
+
+# %% [markdown]
 # ## 3. 主要指标：注册转化率
 # 对两个独立样本的比例做双样本 z 检验，并给出绝对提升的 95% 置信区间与相对提升。
 # 只看 p 值不够：还要看置信区间是否跨 0、提升幅度是否具备业务价值。
@@ -149,6 +159,35 @@ ax.set_ylim(0, max(rates) + max(errs) + 0.012)
 fig.tight_layout()
 fig.savefig(OUT / "conversion_rates.png", dpi=150)
 plt.close(fig)
+
+# %% [markdown]
+# ## 3.1 分群分析（异质性）
+# 主效应之外，再看改版效果在不同人群里是否一致：按设备、是否新访客分组计算转化率差异，
+# 帮助判断是全量受益，还是只有某类用户受益。
+
+# %%
+def segment_lift(col: str) -> pd.DataFrame:
+    """在某个分组维度下，计算各分群的转化率、绝对提升与相对提升。"""
+    rows = []
+    for seg_val in df[col].unique():
+        c_seg = control[control[col] == seg_val]["converted"]
+        t_seg = treatment[treatment[col] == seg_val]["converted"]
+        pc = c_seg.mean()
+        pt = t_seg.mean()
+        rows.append({
+            col: seg_val,
+            "control_rate": round(pc, 4),
+            "treatment_rate": round(pt, 4),
+            "lift": round(pt - pc, 4),
+            "relative_lift": round((pt - pc) / pc, 4) if pc else None,
+        })
+    return pd.DataFrame(rows)
+
+
+print("按设备分群:")
+print(segment_lift("device"))
+print("按是否新访客分群:")
+print(segment_lift("is_new_visitor"))
 
 # %% [markdown]
 # ## 4. 次要指标：首单客单价（仅转化用户）

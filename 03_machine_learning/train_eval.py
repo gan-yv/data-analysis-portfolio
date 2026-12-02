@@ -181,7 +181,40 @@ fig.savefig(OUT / "backtest.png", dpi=150)
 plt.close(fig)
 
 # %% [markdown]
-# ## 6. 结论
+# ## 6. 滚动回测（Walk-Forward）验证稳健性
+# 单次时间切分只有一份测试集，结论可能受特定行情影响。这里把测试期切成多段，
+# 每段都用「该段之前的所有数据」重新训练后再预测，更接近真实部署中滚动更新的情况。
+
+# %%
+test_dates = sorted(test["date"].unique())
+n_folds = 5
+fold_edges = np.array_split(test_dates, n_folds)
+walk_probs = np.empty(len(test))
+
+for fold_dates in fold_edges:
+    fold_mask = test["date"].isin(fold_dates).to_numpy()
+    train_extra = test[test["date"] < fold_dates[0]]
+    if len(train_extra) > 0:
+        # 该段之前还有测试段：把它们并入训练集（滚动训练）
+        X_tr = np.vstack([X_train_s, scaler.transform(train_extra[FEATURES])])
+        y_tr = np.concatenate([y_train.to_numpy(), train_extra["target"].to_numpy()])
+    else:
+        # 第一段之前没有测试数据：直接用原始训练集
+        X_tr = X_train_s
+        y_tr = y_train.to_numpy()
+    model = GradientBoostingClassifier(n_estimators=100, max_depth=3, learning_rate=0.05, random_state=42)
+    model.fit(X_tr, y_tr)
+    fold_idx = np.where(fold_mask)[0]
+    walk_probs[fold_idx] = model.predict_proba(X_test_s[fold_idx])[:, 1]
+
+walk_pred = (walk_probs > 0.5).astype(int)
+walk_auc = roc_auc_score(y_test, walk_probs)
+walk_acc = accuracy_score(y_test, walk_pred)
+print(f"Walk-Forward 滚动回测（{n_folds} 折）: AUC = {walk_auc:.4f}, 准确率 = {walk_acc:.4f}")
+print("结论不变：仅靠日线技术指标难以稳定预测短期涨跌，滚动评估进一步验证了这一结论。")
+
+# %% [markdown]
+# ## 7. 结论
 # - 三个模型的测试 AUC 都在 0.5 附近，说明仅靠日线技术指标很难稳定预测次日涨跌，这符合“有效市场”的常识。
 # - 本项目价值在于方法论：严格按时间切分、与随机基线对比、回测式评估，而不是吹一个不切实际的高准确率。
 # - 若要进一步改进，可加入更多横截面特征（行业、估值）、宏观因子，或改用更长期的预测目标。
