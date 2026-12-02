@@ -27,3 +27,9 @@
 - 数据优先使用「可复现的模拟数据」或公开数据集，并在每个项目 README 中说明来源。
 - 统计类项目强调置信区间、效应量与假设检验，而非只报准确率。
 - 所有代码用 UTF-8 编码；Windows 下运行建议加 `python -X utf8`。
+
+## 相关研究项目
+
+除本作品集外，另有一个独立的生物启发神经网络研究项目：
+
+- [blood-hormone-neural-network](https://github.com/gan-yv/blood-hormone-neural-network)：借鉴血液流动与激素调控机制设计深度时序模型，预测股票多步收益，并做模块消融实验。

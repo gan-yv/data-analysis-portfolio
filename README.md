@@ -14,7 +14,18 @@
 | Excel 数据处理 | [05_excel_analysis](05_excel_analysis) | 公式（SUMIFS / IF 等）、汇总与原生图表分析示例 | ✅ 完成 |
 | 大数据生态（Hadoop / Hive / Spark / Flink / Kafka / Redis） | [06_bigdata_stack](06_bigdata_stack) | PySpark ETL、Hive SQL、Kafka / Flink 流处理、Redis 缓存代码与架构 | ✅ 完成 |
 
-## 环境准备（推荐虚拟环境）
+## 项目成果速览
+
+| 项目 | 一句话成果 |
+| --- | --- |
+| 01 A/B 实验 | 4 万用户实验：转化率 +1.46pp（95% CI 0.85–2.07pp，p<0.0001），客单价与会话时长无显著变化 |
+| 02 数据库与 SQL | 5 表电商数仓 + 6 类业务查询（留存 / 漏斗 / RFM / 窗口函数 / 环比） |
+| 03 股票机器学习 | 11 只真实股票，时间序列切分防泄漏，3 模型对比 + 回测评估 |
+| 04 BI 看板 | Streamlit 可运行看板 + Power BI 数据模型 / DAX / 设计文档 |
+| 05 Excel 分析 | 含 SUMIFS / IF 公式与原生柱状图的双 Sheet 工作簿 |
+| 06 大数据生态 | PySpark / Hive / Kafka / Flink / Redis 代码与端到端架构 |
+
+## 快速开始
 
 ```powershell
 python -m venv .venv
@@ -42,3 +53,7 @@ pip install -r requirements.txt
 ```
 
 每个项目目录下都有独立的 README，说明数据来源、分析方法与运行方式。
+
+## 相关仓库
+
+- [blood-hormone-neural-network](https://github.com/gan-yv/blood-hormone-neural-network)：生物启发神经网络（图注意力 + 激素调控）预测股票多步收益，含消融实验，独立维护。
