@@ -1,0 +1,20 @@
+// 核心度量定义（Power BI / DAX）
+// 把下面度量复制到 Power BI 的「新建度量」中即可使用。
+
+GMV = SUM(fact_orders[pay_amount])
+
+订单数 = COUNTROWS(fact_orders)
+
+客单价 AOV = DIVIDE([GMV], [订单数])
+
+下单用户数 = DISTINCTCOUNT(fact_orders[user_id])
+
+注册用户数 = DISTINCTCOUNT(dim_user[user_id])
+
+转化率 = DIVIDE([下单用户数], [注册用户数])
+
+月度环比 GMV = CALCULATE([GMV], DATEADD(dim_date[date], -1, MONTH))
+
+环比增长 % = DIVIDE([GMV] - [月度环比 GMV], [月度环比 GMV])
+
+年初至今 GMV = TOTALYTD([GMV], dim_date[date])
